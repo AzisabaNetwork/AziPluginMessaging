@@ -6,9 +6,11 @@ import net.azisaba.azipluginmessaging.api.Logger;
 import net.azisaba.azipluginmessaging.api.entity.PlayerAdapter;
 import net.azisaba.azipluginmessaging.api.protocol.PacketQueue;
 import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundCheckRankExpirationMessage;
+import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundMuteStateMessage;
 import net.azisaba.azipluginmessaging.api.server.PacketSender;
 import net.azisaba.azipluginmessaging.spigot.entity.PlayerImpl;
 import net.azisaba.azipluginmessaging.spigot.event.CheckedRankExpirationEvent;
+import net.azisaba.azipluginmessaging.spigot.event.MuteStateReceivedEvent;
 import net.azisaba.azipluginmessaging.spigot.protocol.SimplePacketQueue;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -95,6 +97,11 @@ public class AziPluginMessagingSpigot implements AziPluginMessaging {
         @Override
         public void handle(@NotNull ServerboundCheckRankExpirationMessage msg) {
             Bukkit.getPluginManager().callEvent(new CheckedRankExpirationEvent(msg));
+        }
+
+        @Override
+        public void handle(@NotNull ServerboundMuteStateMessage msg) {
+            Bukkit.getPluginManager().callEvent(new MuteStateReceivedEvent(msg));
         }
     }
 }

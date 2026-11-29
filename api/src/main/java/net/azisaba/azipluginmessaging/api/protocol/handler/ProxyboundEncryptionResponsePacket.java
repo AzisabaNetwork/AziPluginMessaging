@@ -1,6 +1,7 @@
 package net.azisaba.azipluginmessaging.api.protocol.handler;
 
 import net.azisaba.azipluginmessaging.api.AziPluginMessagingConfig;
+import net.azisaba.azipluginmessaging.api.AziPluginMessagingProvider;
 import net.azisaba.azipluginmessaging.api.Logger;
 import net.azisaba.azipluginmessaging.api.protocol.Protocol;
 import net.azisaba.azipluginmessaging.api.protocol.message.EmptyMessage;
@@ -28,5 +29,8 @@ public class ProxyboundEncryptionResponsePacket implements ProxyMessageHandler<E
 
         // Send response to server to set the "encrypted" flag to true
         Protocol.S_ENCRYPTION_RESPONSE.sendPacket(sender, EmptyMessage.INSTANCE);
+
+        // Plugin messages are delivered in order, so the server can receive encrypted packets after this point
+        AziPluginMessagingProvider.get().getProxy().onEncryptionEstablished(sender);
     }
 }

@@ -5,6 +5,7 @@ import net.azisaba.azipluginmessaging.api.entity.PlayerAdapter;
 import net.azisaba.azipluginmessaging.api.protocol.PacketQueue;
 import net.azisaba.azipluginmessaging.api.protocol.message.ProxyboundPunishMessage;
 import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundCheckRankExpirationMessage;
+import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundMuteStateMessage;
 import net.azisaba.azipluginmessaging.api.server.PacketSender;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableConsumer;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableFunction;
@@ -97,6 +98,15 @@ public interface AziPluginMessaging {
         default void handle(@NotNull ProxyboundPunishMessage msg) {
             throw new UnsupportedOperationException("Unsupported in current environment.");
         }
+
+        /**
+         * Called when the encryption handshake with the backend server is completed, and the proxy is now able to
+         * send packets to the server.
+         * @param sender the connection to the server
+         */
+        @ApiStatus.Internal
+        default void onEncryptionEstablished(@NotNull PacketSender sender) {
+        }
     }
 
     interface Server {
@@ -111,6 +121,11 @@ public interface AziPluginMessaging {
 
         @ApiStatus.Internal
         default void handle(@NotNull ServerboundCheckRankExpirationMessage msg) {
+            throw new UnsupportedOperationException("Unsupported in current environment.");
+        }
+
+        @ApiStatus.Internal
+        default void handle(@NotNull ServerboundMuteStateMessage msg) {
             throw new UnsupportedOperationException("Unsupported in current environment.");
         }
     }

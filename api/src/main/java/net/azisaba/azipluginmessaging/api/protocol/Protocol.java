@@ -57,6 +57,7 @@ public final class Protocol<T extends MessageHandler<M>, M extends Message> {
     public static final Protocol<ServerboundEncryptionResponsePacket, EmptyMessage> S_ENCRYPTION_RESPONSE = new Protocol<>(PacketFlow.TO_SERVER, 0x01, new ServerboundEncryptionResponsePacket());
     public static final Protocol<ServerboundActionResponsePacket, ServerboundActionResponseMessage> S_ACTION_RESPONSE = new Protocol<>(PacketFlow.TO_SERVER, 0x02, new ServerboundActionResponsePacket());
     public static final Protocol<ServerboundCheckRankExpirationPacket, ServerboundCheckRankExpirationMessage> S_CHECK_RANK_EXPIRATION = new Protocol<>(PacketFlow.TO_SERVER, 0x03, new ServerboundCheckRankExpirationPacket());
+    public static final Protocol<ServerboundMuteStatePacket, ServerboundMuteStateMessage> S_MUTE_STATE = new Protocol<>(PacketFlow.TO_SERVER, 0x04, new ServerboundMuteStatePacket());
 
     private final PacketFlow packetFlow;
     private final byte id;
