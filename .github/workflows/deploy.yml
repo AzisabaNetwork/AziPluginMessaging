@@ -26,5 +26,17 @@ jobs:
           mkdir -p $HOME/.gradle
           echo "repoUsername=${{ secrets.REPO_USERNAME }}" >> $HOME/.gradle/gradle.properties
           echo "repoPassword=${{ secrets.REPO_PASSWORD }}" >> $HOME/.gradle/gradle.properties
+      - name: Build
+        run: ./gradlew clean test shadowJar
+      # Upload before publishing, so that the plugin jars are available even if publishing fails
+      # (e.g. the version already exists in the releases repository)
+      - name: Upload plugin jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: AziPluginMessaging-${{ github.sha }}
+          path: |
+            velocity/build/libs/AziPluginMessaging-Velocity-*.jar
+            spigot/build/libs/AziPluginMessaging-Spigot-*.jar
+          if-no-files-found: error
       - name: Deploy
-        run: ./gradlew clean test publish
+        run: ./gradlew publish
