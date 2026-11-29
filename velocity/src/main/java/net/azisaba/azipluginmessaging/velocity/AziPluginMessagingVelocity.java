@@ -7,13 +7,13 @@ import net.azisaba.azipluginmessaging.api.entity.PlayerAdapter;
 import net.azisaba.azipluginmessaging.api.protocol.PacketQueue;
 import net.azisaba.azipluginmessaging.api.protocol.message.ProxyboundPunishMessage;
 import net.azisaba.azipluginmessaging.api.server.PacketSender;
+import net.azisaba.azipluginmessaging.api.server.ServerConnection;
 import net.azisaba.azipluginmessaging.api.util.LuckPermsUtil;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableConsumer;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableFunction;
 import net.azisaba.azipluginmessaging.api.yaml.YamlObject;
 import net.azisaba.azipluginmessaging.velocity.entity.PlayerImpl;
 import net.azisaba.azipluginmessaging.velocity.entity.SimplePlayerActor;
-import net.azisaba.azipluginmessaging.velocity.server.ServerConnectionImpl;
 import net.azisaba.azipluginmessaging.velocity.util.DurationUtil;
 import net.azisaba.azipluginmessaging.velocity.util.StringUtil;
 import net.azisaba.spicyAzisaBan.SpicyAzisaBan;
@@ -37,28 +37,24 @@ import org.jetbrains.annotations.NotNull;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class AziPluginMessagingVelocity implements AziPluginMessaging {
     private final ProxyServer server;
     private final Logger logger;
     private final Proxy proxy;
-    private final MuteStateSync muteStateSync;
     private DatabaseConfig databaseConfig;
 
     public AziPluginMessagingVelocity(@NotNull ProxyServer server, @NotNull org.slf4j.Logger slf4jLogger) {
         this.server = server;
         this.logger = Logger.createByProxy(slf4jLogger);
         this.proxy = new ProxyImpl();
-        this.muteStateSync = new MuteStateSync(server, logger);
-    }
-
-    @NotNull
-    public MuteStateSync getMuteStateSync() {
-        return muteStateSync;
     }
 
     @Override
@@ -110,6 +106,25 @@ public class AziPluginMessagingVelocity implements AziPluginMessaging {
     }
 
     public class ProxyImpl implements Proxy {
+        private final List<Consumer<ServerConnection>> encryptionEstablishedListeners = new CopyOnWriteArrayList<>();
+
+        @Override
+        public void onEncryptionEstablished(@NotNull PacketSender sender) {
+            if (!(sender instanceof ServerConnection)) return;
+            for (Consumer<ServerConnection> listener : encryptionEstablishedListeners) {
+                try {
+                    listener.accept((ServerConnection) sender);
+                } catch (Exception e) {
+                    logger.warn("Encryption established listener threw an exception", e);
+                }
+            }
+        }
+
+        @Override
+        public void addEncryptionEstablishedListener(@NotNull Consumer<@NotNull ServerConnection> listener) {
+            encryptionEstablishedListeners.add(Objects.requireNonNull(listener, "listener"));
+        }
+
         @Override
         public void loadConfig(@NotNull YamlObject obj) {
             YamlObject section = obj.getObject("database");
@@ -129,13 +144,6 @@ public class AziPluginMessagingVelocity implements AziPluginMessaging {
         @Override
         public @NotNull <T> CompletableFuture<T> getPreparedStatement(@NotNull String sql, @NotNull SQLThrowableFunction<PreparedStatement, T> action) {
             return DBConnector.getPreparedStatement(sql, action);
-        }
-
-        @Override
-        public void onEncryptionEstablished(@NotNull PacketSender sender) {
-            if (sender instanceof ServerConnectionImpl) {
-                muteStateSync.onEncryptionEstablished((ServerConnectionImpl) sender);
-            }
         }
 
         @Override
