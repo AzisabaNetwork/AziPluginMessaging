@@ -5,10 +5,6 @@ repositories {
 
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 
-// SpicyAzisaBan must be a version that includes VelocityPunishmentRemovedEvent.
-// Override with -PspicyAzisaBanVersion=... to build against another (e.g. mavenLocal) version.
-val spicyAzisaBanVersion = findProperty("spicyAzisaBanVersion")?.toString() ?: "2.0.0-dev-f2b83cc"
-
 dependencies {
     api(project(":api"))
 
@@ -19,8 +15,7 @@ dependencies {
     compileOnly("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
     annotationProcessor("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
     // SpicyAzisaBan
-    compileOnly("net.azisaba.spicyazisaban:common:$spicyAzisaBanVersion")
-    compileOnly("net.azisaba.spicyazisaban:velocity:$spicyAzisaBanVersion")
+    compileOnly("net.azisaba.spicyazisaban:common:2.0.0-dev-f2b83cc")
     compileOnly("xyz.acrylicstyle.util:promise:0.16.6")
     compileOnly("xyz.acrylicstyle:minecraft-util:1.0.0") {
         exclude("xyz.acrylicstyle.util", "http")

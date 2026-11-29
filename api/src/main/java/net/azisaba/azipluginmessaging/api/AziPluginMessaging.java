@@ -7,6 +7,7 @@ import net.azisaba.azipluginmessaging.api.protocol.message.ProxyboundPunishMessa
 import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundCheckRankExpirationMessage;
 import net.azisaba.azipluginmessaging.api.protocol.message.ServerboundMuteStateMessage;
 import net.azisaba.azipluginmessaging.api.server.PacketSender;
+import net.azisaba.azipluginmessaging.api.server.ServerConnection;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableConsumer;
 import net.azisaba.azipluginmessaging.api.util.SQLThrowableFunction;
 import net.azisaba.azipluginmessaging.api.yaml.YamlObject;
@@ -19,6 +20,7 @@ import java.sql.PreparedStatement;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public interface AziPluginMessaging {
     /**
@@ -106,6 +108,18 @@ public interface AziPluginMessaging {
          */
         @ApiStatus.Internal
         default void onEncryptionEstablished(@NotNull PacketSender sender) {
+        }
+
+        /**
+         * Adds a listener which is called when the encryption handshake with the backend server is completed
+         * (that is, shortly after the player joins or switches to the server). The connection passed to the listener
+         * can be used to send serverbound packets (e.g. {@code Protocol.S_MUTE_STATE.sendPacket(connection, msg)})
+         * while the player is connected to the server.
+         * <p>The listener may be called from any thread; do not block it.
+         * @param listener the listener
+         */
+        default void addEncryptionEstablishedListener(@NotNull Consumer<@NotNull ServerConnection> listener) {
+            throw new UnsupportedOperationException("Unsupported in current environment.");
         }
     }
 

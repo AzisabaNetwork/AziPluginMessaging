@@ -26,14 +26,13 @@ import java.util.concurrent.TimeUnit;
         dependencies = {@Dependency(id = "luckperms"), @Dependency(id = "spicyazisaban")})
 public class VelocityPlugin {
     private final ProxyServer server;
-    private final AziPluginMessagingVelocity api;
 
     @Inject
     public VelocityPlugin(@NotNull ProxyServer server, @NotNull Logger logger) {
         this.server = server;
         server.getChannelRegistrar().register(new LegacyChannelIdentifier(Protocol.LEGACY_CHANNEL_ID));
         server.getChannelRegistrar().register(MinecraftChannelIdentifier.from(Protocol.CHANNEL_ID));
-        this.api = new AziPluginMessagingVelocity(server, logger);
+        AziPluginMessagingVelocity api = new AziPluginMessagingVelocity(server, logger);
         AziPluginMessagingProviderProvider.register(api);
         AziPluginMessagingConfig.reload();
         DBConnector.init();
@@ -41,7 +40,6 @@ public class VelocityPlugin {
 
     @Subscribe
     public void onProxyInitialization(ProxyInitializeEvent e) {
-        server.getEventManager().register(this, api.getMuteStateSync());
         server.getScheduler()
                 .buildTask(this, () -> {
                     // check rank expiration
@@ -56,7 +54,6 @@ public class VelocityPlugin {
 
     @Subscribe
     public void onProxyShutdown(ProxyShutdownEvent e) {
-        api.getMuteStateSync().shutdown();
         DBConnector.close();
     }
 
