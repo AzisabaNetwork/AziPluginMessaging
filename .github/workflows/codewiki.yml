@@ -1,0 +1,37 @@
+name: CodeWiki
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codewiki-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-docs:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: acrylic-style/codewiki@9d303965b112b4f0b682e0d66b804c394a75f02b
+        with:
+          api_key: ${{ secrets.OPENAI_API_KEY }}
+          backend: 'agents'
+          model: gpt-6-luna
+          publish_target: wiki
+          github_token: ${{ github.token }}
+          instructions: |
+            Update the AziPluginMessaging wiki in English.
+            - When creating a page about like command/features, please also create "find by usage" section.
+            - For commands, you should create "examples" of command section. For features, "when to use" section should be created too, if applicable.
+            - Determine the affected pages by the diff and check the specs in the checked out file tree. For example, if the command/settings were changed, revise the related links, usage and list.
+            - Do not add `.md` for links.
