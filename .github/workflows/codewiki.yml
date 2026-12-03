@@ -35,3 +35,4 @@ jobs:
             - For commands, you should create "examples" of command section. For features, "when to use" section should be created too, if applicable.
             - Determine the affected pages by the diff and check the specs in the checked out file tree. For example, if the command/settings were changed, revise the related links, usage and list.
             - Do not add `.md` for links.
+            - Do not create a page about CodeWiki itself.
